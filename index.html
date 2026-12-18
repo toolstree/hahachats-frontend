@@ -37,7 +37,7 @@ function addMember(){if(members.length>=10)return alert('Max 10 people in one gr
 function membersEl(){document.getElementById('members').textContent=members.length+'/10'}
 function adBox(){return `<div class="ad"><small>Sponsored</small><b>Ad</b><div>Premium Brand<br>Ad • 300x250</div></div>`}
 async function send(){let t=text.value;if(!t)return;msgs.innerHTML+=`<div class="msg">${t}</div>`;count++;
- let r=await fetch((window.BACKEND_URL||'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,language:lang.value,funny:funny.checked,groq_key:localStorage.getItem('groq')||null,group:mode=='group'})}).catch(()=>null);
+ let r=await fetch(('https://hahachats-backend.vercel.app')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,language:lang.value,funny:funny.checked,groq_key:localStorage.getItem('groq')||null,group:mode=='group'})}).catch(()=>null);
  let reply=r&&r.ok?(await r.json()).reply:'(cache) '+t+' 😂';msgs.innerHTML+=`<div class="msg">${reply}</div>`;count++;
  if(count%2==0){msgs.innerHTML+= mode=='group'? `<div style="display:flex;flex-wrap:wrap;justify-content:center">${adBox()}${adBox()}</div>`:adBox()}
  if(count==7)profile.showModal();}
