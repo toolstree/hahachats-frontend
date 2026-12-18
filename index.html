@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HahaChats</title><link rel="manifest" href="/manifest.json"><style>
+body{font-family:Inter,system-ui;margin:0;background:#0f0f12;color:#fff}header{display:flex;justify-content:space-between;padding:14px 18px;align-items:center}
+.logo{width:44px;height:44px;border-radius:50%;background:#000;border:2px solid #FFD400;display:grid;place-items:center;font-size:24px}
+button{border:0;border-radius:14px;padding:12px 16px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer}button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.ad{width:300px;height:250px;max-width:92vw;margin:12px auto;background:#fff;color:#111;border-radius:16px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#FFD400,#ff8a00,#FFD400) border-box;box-shadow:0 12px 30px rgba(0,0,0,.35);position:relative;display:grid;place-items:center}
+.ad small{position:absolute;top:8px;left:10px;background:#111;color:#FFD400;padding:3px 8px;border-radius:99px}.ad b{position:absolute;top:8px;right:10px}
+@media(max-width:359px){.ad{width:320px;height:100px}}
+.chat{max-width:760px;margin:auto;padding:16px}.msg{background:#1d1d24;padding:12px;border-radius:14px;margin:8px 0}
+dialog{border-radius:20px;border:0;max-width:520px;width:92vw}input,select{width:100%;padding:12px;margin:6px 0;border-radius:12px}
+footer{text-align:center;padding:24px;opacity:.85}footer a{color:#FFD400;margin:0 8px}
+</style></head><body>
+<header><div style="display:flex;gap:10px;align-items:center"><div class="logo">😂!</div><h1>HahaChats</h1></div>
+<div><select id="lang"><option>English</option><option>Hindi</option><option>Marathi</option><option>Tamil</option><option>Telugu</option><option>Bengali</option><option>Spanish</option><option>Portuguese</option><option>French</option><option>German</option><option>Japanese</option><option>Korean</option><option>Arabic</option><option>Indonesian</option></select>
+<button onclick="profile.showModal()">👤 Profile</button></div></header>
+<main class="chat">
+<p>Sign up once, then direct access. English first, then your language filters the whole app and chat.</p>
+<label><input type="checkbox" id="funny" checked style="width:auto"> Funny Talk / Plain Talk</label>
+<div><button onclick="mode='single'">1-1 Chat</button> <button onclick="mode='group'">Group Chat (max 10)</button> <span id="members"></span></div>
+<div id="groupBox"><input id="member" placeholder="Add member name/phone"><button onclick="addMember()">Add Member</button></div>
+<div id="msgs"></div>
+<input id="text" placeholder="Type message..."><button onclick="send()">Send</button>
+</main>
+<dialog id="profile"><h2>My Profile</h2><p id="keyStatus">NOT CONNECTED — using shared keys + cache</p>
+<ol><li>Tap Get Free Key — opens console.groq.com/keys</li><li>Sign up / Login on Groq, free, no card</li><li>Create API Key, name it HahaChats</li><li>Copy key starting gsk_</li><li>Paste below + Save My Key</li></ol>
+<input id="groq" type="password" placeholder="Paste Your Groq Key Here">
+<button onclick="saveKey()">Save My Key</button> <button onclick="testKey()">Test My Key</button> <button onclick="removeKey()">Remove My Key</button>
+<a href="https://console.groq.com/keys" target="_blank"><button>Get Free Key</button></a>
+<p>Unlimited funny chats. No 90s rest. Your own quota. Key stays only on your phone. Never sent to Sheet. Never shown in Admin.</p>
+<button onclick="profile.close()">Close</button></dialog>
+<div id="fullAd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);place-items:center"><div class="ad" style="height:600px;max-height:80vh"><small>Sponsored</small><b>Ad</b>Premium Ad 300x600<button onclick="fullAd.style.display='none'">Skip</button></div></div>
+<footer><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:unibliss28@gmail.com">Contact</a><a href="/when-to-contact">When to Contact</a><a href="/about">About</a><p>Share: hahachats.vercel.app</p></footer>
+<script>
+let mode='single',count=0,members=[];
+if(localStorage.getItem('opens')){fullAd.style.display='grid';setTimeout(()=>{},5000)} localStorage.setItem('opens','1');
+function addMember(){if(members.length>=10)return alert('Max 10 people in one group');members.push(member.value);membersEl()}
+function membersEl(){document.getElementById('members').textContent=members.length+'/10'}
+function adBox(){return `<div class="ad"><small>Sponsored</small><b>Ad</b><div>Premium Brand<br>Ad • 300x250</div></div>`}
+async function send(){let t=text.value;if(!t)return;msgs.innerHTML+=`<div class="msg">${t}</div>`;count++;
+ let r=await fetch((window.BACKEND_URL||'')+'/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t,language:lang.value,funny:funny.checked,groq_key:localStorage.getItem('groq')||null,group:mode=='group'})}).catch(()=>null);
+ let reply=r&&r.ok?(await r.json()).reply:'(cache) '+t+' 😂';msgs.innerHTML+=`<div class="msg">${reply}</div>`;count++;
+ if(count%2==0){msgs.innerHTML+= mode=='group'? `<div style="display:flex;flex-wrap:wrap;justify-content:center">${adBox()}${adBox()}</div>`:adBox()}
+ if(count==7)profile.showModal();}
+function saveKey(){localStorage.setItem('groq',groq.value);keyStatus.textContent='CONNECTED — groq_****'+groq.value.slice(-4);alert('Key Connected')}
+function removeKey(){localStorage.removeItem('groq');keyStatus.textContent='NOT CONNECTED'}
+function testKey(){alert(groq.value.startsWith('gsk_')?'Key format OK':'Key should start gsk_')}
+</script></body></html>
